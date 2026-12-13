@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PhysicsPro</title>
+<!-- Подключаем Cinzel для Android и Windows -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #121418;
+    --panel: #1c1f26;
+    --card: #22262e;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --accent: #4fa8d1;
+    --accent-hover: #3b8caf;
+    --border: #333945;
+    --input-bg: #171a21;
+    --error: #ef5350;
+    --success: #4caf50;
+  }
+  
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  /* ---------- Шапка ---------- */
+  header {
+    background-color: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .logo-container {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  /* Простой текстовый логотип без прозрачности */
+  .logo-text {
+    font-family: "Academy Engraved LET", "Cinzel", "Georgia", serif;
+    font-size: 34px;
+    font-weight: 600;
+    color: #ffffff; /* Обычный белый цвет */
+    letter-spacing: 1px;
+    line-height: 1;
+    user-select: none;
+  }
+
+  .app-title {
+    font-size: 16px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .lang-switcher {
+    display: flex;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .lang-switcher button {
+    background: none;
+    border: none;
+    padding: 8px 14px;
+    font-size: 14px;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+
+  .lang-switcher button:hover {
+    color: var(--text);
+    background: var(--card);
+  }
+
+  .lang-switcher button.active {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  /* ---------- Вкладки ---------- */
+  .tabs {
+    background-color: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 0 30px;
+    display: flex;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .tabs button {
+    background: none;
+    border: none;
+    padding: 15px 20px;
+    font-size: 15px;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-family: inherit;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+
+  .tabs button:hover {
+    color: var(--text);
+  }
+
+  .tabs button.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* ---------- Сетка и карточки ---------- */
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+  }
+
+  .card h3 {
+    margin: 0 0 10px 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .formula {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 18px;
+    font-style: italic;
+    color: var(--accent);
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--border);
+  }
+
+  .input-group {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 10px;
+  }
+
+  .input-group label {
+    flex: 1;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .input-group input {
+    flex: 0 0 100px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 14px;
+    background: var(--input-bg);
+    color: var(--text);
+    outline: none;
+    transition: border 0.2s;
+  }
+
+  .input-group input:focus {
+    border-color: var(--accent);
+  }
+
+  .input-group .unit {
+    font-size: 13px;
+    color: var(--text-muted);
+    width: 40px;
+  }
+
+  .calc-btn {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    background-color: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+
+  .calc-btn:hover {
+    background-color: var(--accent-hover);
+  }
+
+  .result {
+    margin-top: 15px;
+    padding: 12px;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+    font-size: 14px;
+    min-height: 42px;
+    word-break: break-all;
+    color: var(--success);
+    font-weight: 500;
+  }
+
+  .result.error {
+    border-left-color: var(--error);
+    color: var(--error);
+  }
+
+  footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 13px;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-container">
+    <!-- Просто текст без прозрачности -->
+    <div class="logo-text">PhysicsPro</div>
+    <span class="app-title" id="app-title">Калькулятор по физике (7–11 класс)</span>
+  </div>
+  
+  <div class="lang-switcher" id="lang-switcher">
+    <button data-lang="ru" class="active">Рус</button>
+    <button data-lang="kk">Қаз</button>
+    <button data-lang="en">Eng</button>
+  </div>
+</header>
+
+<div class="tabs" id="tabs"></div>
+
+<div class="container">
+  <div class="grid" id="grid"></div>
+</div>
+
+<footer>
+  PhysicsPro &copy; 2026. Все права защищены.
+</footer>
+
+<script>
+const I18N = {
+  ru: {
+    title: "Калькулятор по физике (7–11 класс)",
+    calc: "Вычислить",
+    fill: "Заполните все поля",
+    zero: "Ошибка: деление на ноль",
+    err: "Ошибка в вычислениях",
+    tabs: { mech: "Механика", press: "Давление", work: "Работа", heat: "Теплота", elec: "Электричество", opt: "Оптика" }
+  },
+  kk: {
+    title: "Физика калькуляторы (7–11 сынып)",
+    calc: "Есептеу",
+    fill: "Барлық өрістерді толтырыңыз",
+    zero: "Қате: нөлге бөлу",
+    err: "Есептеу қатесі",
+    tabs: { mech: "Механика", press: "Қысым", work: "Жұмыс", heat: "Жылу", elec: "Электр", opt: "Оптика" }
+  },
+  en: {
+    title: "Physics Calculator (Grades 7–11)",
+    calc: "Calculate",
+    fill: "Fill all fields",
+    zero: "Error: division by zero",
+    err: "Calculation error",
+    tabs: { mech: "Mechanics", press: "Pressure", work: "Work", heat: "Thermal", elec: "Electricity", opt: "Optics" }
+  }
+};
+
+const DB = [
+  {
+    id: "mech",
+    cards: [
+      {
+        t: { ru: "Скорость", kk: "Жылдамдық", en: "Speed" },
+        f: "v = S / t",
+        inputs: [
+          { k: "S", u: "м", n: { ru: "Путь S", kk: "Жол S", en: "Distance S" } },
+          { k: "t", u: "с", n: { ru: "Время t", kk: "Уақыт t", en: "Time t" } }
+        ],
+        calc: (v) => { return (v.S / v.t).toFixed(2) + " м/с (" + (v.S / v.t * 3.6).toFixed(2) + " км/ч)"; }
+      },
+      {
+        t: { ru: "Ускорение", kk: "Үдеу", en: "Acceleration" },
+        f: "a = (v − v₀) / t",
+        inputs: [
+          { k: "v0", u: "м/с", n: { ru: "Начальная скорость v₀", kk: "Бастапқы жылдамдық v₀", en: "Initial velocity v₀" } },
+          { k: "v", u: "м/с", n: { ru: "Конечная скорость v", kk: "Соңғы жылдамдық v", en: "Final velocity v" } },
+          { k: "t", u: "с", n: { ru: "Время t", kk: "Уақыт t", en: "Time t" } }
+        ],
+        calc: (v) => { return ((v.v - v.v0) / v.t).toFixed(2) + " м/с²"; }
+      },
+      {
+        t: { ru: "Плотность", kk: "Тығыздық", en: "Density" },
+        f: "ρ = m / V",
+        inputs: [
+          { k: "m", u: "кг", n: { ru: "Масса m", kk: "Масса m", en: "Mass m" } },
+          { k: "V", u: "м³", n: { ru: "Объём V", kk: "Көлем V", en: "Volume V" } }
+        ],
+        calc: (v) => { return (v.m / v.V).toFixed(2) + " кг/м³"; }
+      },
+      {
+        t: { ru: "Сила тяжести", kk: "Ауырлық күші", en: "Gravity" },
+        f: "F = mg",
+        inputs: [
+          { k: "m", u: "кг", n: { ru: "Масса m", kk: "Масса m", en: "Mass m" } }
+        ],
+        calc: (v) => { return (v.m * 9.8).toFixed(2) + " Н"; }
+      }
+    ]
+  },
+  {
+    id: "press",
+    cards: [
+      {
+        t: { ru: "Давление твёрдого тела", kk: "Қатты дененің қысымы", en: "Solid pressure" },
+        f: "p = F / S",
+        inputs: [
+          { k: "F", u: "Н", n: { ru: "Сила F", kk: "Күш F", en: "Force F" } },
+          { k: "S", u: "м²", n: { ru: "Площадь S", kk: "Аудан S", en: "Area S" } }
+        ],
+        calc: (v) => { return (v.F / v.S).toFixed(2) + " Па"; }
+      },
+      {
+        t: { ru: "Давление жидкости", kk: "Сұйықтық қысымы", en: "Liquid pressure" },
+        f: "p = ρgh",
+        inputs: [
+          { k: "rho", u: "кг/м³", n: { ru: "Плотность ρ", kk: "Тығыздық ρ", en: "Density ρ" } },
+          { k: "h", u: "м", n: { ru: "Глубина h", kk: "Тереңдік h", en: "Depth h" } }
+        ],
+        calc: (v) => { return (v.rho * 9.8 * v.h).toFixed(2) + " Па"; }
+      },
+      {
+        t: { ru: "Сила Архимеда", kk: "Архимед күші", en: "Archimedes force" },
+        f: "Fа = ρж · g · V",
+        inputs: [
+          { k: "rho", u: "кг/м³", n: { ru: "Плотность жидкости ρ", kk: "Сұйықтық тығыздығы ρ", en: "Liquid density ρ" } },
+          { k: "V", u: "м³", n: { ru: "Объём тела V", kk: "Дене көлемі V", en: "Body volume V" } }
+        ],
+        calc: (v) => { return (v.rho * 9.8 * v.V).toFixed(2) + " Н"; }
+      }
+    ]
+  },
+  {
+    id: "work",
+    cards: [
+      {
+        t: { ru: "Механическая работа", kk: "Механикалық жұмыс", en: "Mechanical work" },
+        f: "A = F · S",
+        inputs: [
+          { k: "F", u: "Н", n: { ru: "Сила F", kk: "Күш F", en: "Force F" } },
+          { k: "S", u: "м", n: { ru: "Перемещение S", kk: "Орын ауыстыру S", en: "Displacement S" } }
+        ],
+        calc: (v) => { return (v.F * v.S).toFixed(2) + " Дж"; }
+      },
+      {
+        t: { ru: "Мощность", kk: "Қуат", en: "Power" },
+        f: "N = A / t",
+        inputs: [
+          { k: "A", u: "Дж", n: { ru: "Работа A", kk: "Жұмыс A", en: "Work A" } },
+          { k: "t", u: "с", n: { ru: "Время t", kk: "Уақыт t", en: "Time t" } }
+        ],
+        calc: (v) => { return (v.A / v.t).toFixed(2) + " Вт"; }
+      },
+      {
+        t: { ru: "Кинетическая энергия", kk: "Кинетикалық энергия", en: "Kinetic energy" },
+        f: "Ek = mv² / 2",
+        inputs: [
+          { k: "m", u: "кг", n: { ru: "Масса m", kk: "Масса m", en: "Mass m" } },
+          { k: "v", u: "м/с", n: { ru: "Скорость v", kk: "Жылдамдық v", en: "Speed v" } }
+        ],
+        calc: (v) => { return (v.m * v.v * v.v / 2).toFixed(2) + " Дж"; }
+      }
+    ]
+  },
+  {
+    id: "heat",
+    cards: [
+      {
+        t: { ru: "Нагревание", kk: "Қыздыру", en: "Heating" },
+        f: "Q = cmΔt",
+        inputs: [
+          { k: "c", u: "Дж/кг·°C", n: { ru: "Уд. теплоёмкость c", kk: "Меншікті жылу c", en: "Specific heat c" } },
+          { k: "m", u: "кг", n: { ru: "Масса m", kk: "Масса m", en: "Mass m" } },
+          { k: "dt", u: "°C", n: { ru: "Δ темп.", kk: "Δ темп.", en: "Δ temp." } }
+        ],
+        calc: (v) => { return (v.c * v.m * v.dt).toFixed(2) + " Дж"; }
+      },
+      {
+        t: { ru: "Плавление", kk: "Балқу", en: "Melting" },
+        f: "Q = λm",
+        inputs: [
+          { k: "lam", u: "Дж/кг", n: { ru: "Уд. теплота λ", kk: "Меншікті жылу λ", en: "Specific heat λ" } },
+          { k: "m", u: "кг", n: { ru: "Масса m", kk: "Масса m", en: "Mass m" } }
+        ],
+        calc: (v) => { return (v.lam * v.m).toFixed(2) + " Дж"; }
+      }
+    ]
+  },
+  {
+    id: "elec",
+    cards: [
+      {
+        t: { ru: "Закон Ома", kk: "Ом заңы", en: "Ohm's law" },
+        f: "I = U / R",
+        inputs: [
+          { k: "U", u: "В", n: { ru: "Напряжение U", kk: "Кернеу U", en: "Voltage U" } },
+          { k: "R", u: "Ом", n: { ru: "Сопротивление R", kk: "Кедергі R", en: "Resistance R" } }
+        ],
+        calc: (v) => { return (v.U / v.R).toFixed(2) + " А"; }
+      },
+      {
+        t: { ru: "Мощность тока", kk: "Ток қуаты", en: "Electric power" },
+        f: "P = UI",
+        inputs: [
+          { k: "U", u: "В", n: { ru: "Напряжение U", kk: "Кернеу U", en: "Voltage U" } },
+          { k: "I", u: "А", n: { ru: "Сила тока I", kk: "Ток күші I", en: "Current I" } }
+        ],
+        calc: (v) => { return (v.U * v.I).toFixed(2) + " Вт"; }
+      },
+      {
+        t: { ru: "Закон Джоуля–Ленца", kk: "Джоуль–Ленц заңы", en: "Joule–Lenz law" },
+        f: "Q = I²Rt",
+        inputs: [
+          { k: "I", u: "А", n: { ru: "Сила тока I", kk: "Ток күші I", en: "Current I" } },
+          { k: "R", u: "Ом", n: { ru: "Сопротивление R", kk: "Кедергі R", en: "Resistance R" } },
+          { k: "t", u: "с", n: { ru: "Время t", kk: "Уақыт t", en: "Time t" } }
+        ],
+        calc: (v) => { return (v.I * v.I * v.R * v.t).toFixed(2) + " Дж"; }
+      }
+    ]
+  },
+  {
+    id: "opt",
+    cards: [
+      {
+        t: { ru: "Оптическая сила линзы", kk: "Линзаның оптикалық күші", en: "Lens power" },
+        f: "D = 1 / F",
+        inputs: [
+          { k: "F", u: "м", n: { ru: "Фокусное расстояние F", kk: "Фокустық қашықтық F", en: "Focal length F" } }
+        ],
+        calc: (v) => { return (1 / v.F).toFixed(2) + " дптр"; }
+      }
+    ]
+  }
+];
+
+let currentLang = 'ru';
+let currentTab = 'mech';
+
+function render() {
+  const tr = I18N[currentLang];
+
+  document.getElementById('app-title').textContent = tr.title;
+  document.title = "PhysicsPro - " + tr.title;
+
+  const tabsEl = document.getElementById('tabs');
+  tabsEl.innerHTML = '';
+  DB.forEach(sec => {
+    const btn = document.createElement('button');
+    btn.textContent = tr.tabs[sec.id];
+    if (sec.id === currentTab) btn.className = 'active';
+    btn.onclick = () => {
+      currentTab = sec.id;
+      render();
+    };
+    tabsEl.appendChild(btn);
+  });
+
+  const gridEl = document.getElementById('grid');
+  gridEl.innerHTML = '';
+  const activeSection = DB.find(s => s.id === currentTab);
+  
+  if (!activeSection) return;
+
+  activeSection.cards.forEach(card => {
+    const div = document.createElement('div');
+    div.className = 'card';
+
+    let html = `<h3>${card.t[currentLang]}</h3>`;
+    html += `<div class="formula">${card.f}</div>`;
+
+    card.inputs.forEach((inp, idx) => {
+      html += `
+        <div class="input-group">
+          <label>${inp.n[currentLang]}</label>
+          <input type="number" step="any" data-key="${inp.k}" id="inp-${inp.k}-${idx}">
+          <span class="unit">${inp.u}</span>
+        </div>
+      `;
+    });
+
+    html += `<button class="calc-btn">${tr.calc}</button>`;
+    html += `<div class="result">—</div>`;
+
+    div.innerHTML = html;
+
+    const btn = div.querySelector('.calc-btn');
+    const resultEl = div.querySelector('.result');
+    const inputs = div.querySelectorAll('input');
+
+    btn.onclick = () => {
+      const vals = {};
+      let empty = false;
+
+      inputs.forEach(i => {
+        const val = parseFloat(i.value);
+        if (isNaN(val)) {
+          empty = true;
+        } else {
+          vals[i.dataset.key] = val;
+        }
+      });
+
+      if (empty) {
+        resultEl.textContent = tr.fill;
+        resultEl.className = 'result error';
+        return;
+      }
+
+      try {
+        const res = card.calc(vals);
+        if (res.includes('Infinity') || res.includes('NaN')) {
+          resultEl.textContent = tr.zero;
+          resultEl.className = 'result error';
+        } else {
+          resultEl.textContent = res;
+          resultEl.className = 'result';
+        }
+      } catch (e) {
+        resultEl.textContent = tr.err;
+        resultEl.className = 'result error';
+      }
+    };
+
+    inputs.forEach(i => {
+      i.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') btn.click();
+      });
+    });
+
+    gridEl.appendChild(div);
+  });
+}
+
+document.querySelectorAll('#lang-switcher button').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('#lang-switcher button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentLang = btn.dataset.lang;
+    render();
+  };
+});
+
+render();
+</script>
+
+</body>
+</html>
