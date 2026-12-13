@@ -204,7 +204,7 @@
   }
 
   .input-group select {
-    flex: 0 0 75px;
+    flex: 0 0 70px;
     padding: 8px 4px;
     border: 1px solid var(--border);
     border-radius: 4px;
@@ -280,7 +280,7 @@
     .container { padding: 15px 10px; }
     .card { padding: 15px; }
     .input-group label { font-size: 13px; }
-    .input-group select { flex: 0 0 65px; font-size: 12px; }
+    .input-group select { flex: 0 0 60px; font-size: 12px; }
   }
 </style>
 </head>
@@ -310,7 +310,6 @@
 </footer>
 
 <script>
-// Локализация интерфейса (кнопки, заголовки, приставки СИ)
 const I18N = {
   ru: {
     title: "Калькулятор по физике (7–11 класс)",
@@ -319,7 +318,7 @@ const I18N = {
     zero: "Ошибка: деление на ноль",
     err: "Ошибка в вычислениях",
     tabs: { mech: "Механика", press: "Давление", work: "Работа", heat: "Теплота", elec: "Электричество", opt: "Оптика" },
-    prefixes: { g: "Г", m: "М", k: "к", base: "", milli: "м", micro: "мк" }
+    units: { m: "м", s: "с", kg: "кг", t: "т", g: "г", km: "км", h: "ч", L: "л", cm3: "см³", ms: "мс", mm: "мм", ms2: "м/с²", kmh: "км/ч", N: "Н", kN: "кН", Pa: "Па", J: "Дж", Jkg: "Дж/кг·°C", kJkg: "кДж/кг·°C", W: "Вт", V: "В", kV: "кВ", mV: "мВ", A: "А", mA: "мА", Ohm: "Ом", kOhm: "кОм", kgm3: "кг/м³", gcm3: "г/см³", m3: "м³", m2: "м²", cm2: "см²", ms_unit: "м/с", km_unit: "км", ms2_unit: "м/с²", dp: "дптр", C: "°C" }
   },
   kk: {
     title: "Физика калькуляторы (7–11 сынып)",
@@ -328,7 +327,7 @@ const I18N = {
     zero: "Қате: нөлге бөлу",
     err: "Есептеу қатесі",
     tabs: { mech: "Механика", press: "Қысым", work: "Жұмыс", heat: "Жылу", elec: "Электр", opt: "Оптика" },
-    prefixes: { g: "Г", m: "М", k: "к", base: "", milli: "м", micro: "мк" } // В казахском приставки СИ такие же
+    units: { m: "м", s: "с", kg: "кг", t: "т", g: "г", km: "км", h: "сағ", L: "л", cm3: "см³", ms: "мс", mm: "мм", ms2: "м/с²", kmh: "км/сағ", N: "Н", kN: "кН", Pa: "Па", J: "Дж", Jkg: "Дж/кг·°C", kJkg: "кДж/кг·°C", W: "Вт", V: "В", kV: "кВ", mV: "мВ", A: "А", mA: "мА", Ohm: "Ом", kOhm: "кОм", kgm3: "кг/м³", gcm3: "г/см³", m3: "м³", m2: "м²", cm2: "см²", ms_unit: "м/с", km_unit: "км", ms2_unit: "м/с²", dp: "дптр", C: "°C" }
   },
   en: {
     title: "Physics Calculator (Grades 7–11)",
@@ -337,133 +336,63 @@ const I18N = {
     zero: "Error: division by zero",
     err: "Calculation error",
     tabs: { mech: "Mechanics", press: "Pressure", work: "Work", heat: "Thermal", elec: "Electricity", opt: "Optics" },
-    prefixes: { g: "G", m: "M", k: "k", base: "", milli: "m", micro: "μ" }
+    units: { m: "m", s: "s", kg: "kg", t: "t", g: "g", km: "km", h: "h", L: "L", cm3: "cm³", ms: "ms", mm: "mm", ms2: "m/s²", kmh: "km/h", N: "N", kN: "kN", Pa: "Pa", J: "J", Jkg: "J/kg·°C", kJkg: "kJ/kg·°C", W: "W", V: "V", kV: "kV", mV: "mV", A: "A", mA: "mA", Ohm: "Ω", kOhm: "kΩ", kgm3: "kg/m³", gcm3: "g/cm³", m3: "m³", m2: "m²", cm2: "cm²", ms_unit: "m/s", km_unit: "km", ms2_unit: "m/s²", dp: "D", C: "°C" }
   }
 };
 
-// Функция форматирования результата (зависит от языка)
-function formatResult(val, unitStr, lang) {
-    if (val === 0) return "0 " + unitStr;
+function formatResult(val, unitKey, lang) {
+    if (val === 0) return "0 " + I18N[lang].units[unitKey];
     const absVal = Math.abs(val);
-    const p = I18N[lang].prefixes;
+    const unit = I18N[lang].units[unitKey] || unitKey;
     
-    if (absVal >= 1e9) return (val / 1e9).toFixed(2) + " " + p.g + unitStr;
-    if (absVal >= 1e6) return (val / 1e6).toFixed(2) + " " + p.m + unitStr;
-    if (absVal >= 1e3) return (val / 1e3).toFixed(2) + " " + p.k + unitStr;
-    if (absVal >= 1) return val.toFixed(2) + " " + unitStr;
-    if (absVal >= 1e-3) return (val * 1e3).toFixed(2) + " " + p.milli + unitStr;
-    if (absVal >= 1e-6) return (val * 1e6).toFixed(2) + " " + p.micro + unitStr;
-    return val.toExponential(2) + " " + unitStr;
+    let prefix = "";
+    if (absVal >= 1e9) { val /= 1e9; prefix = "Г"; }
+    else if (absVal >= 1e6) { val /= 1e6; prefix = "М"; }
+    else if (absVal >= 1e3) { val /= 1e3; prefix = "к"; }
+    else if (absVal < 1e-3 && absVal >= 1e-6) { val *= 1e3; prefix = "м"; }
+    
+    return val.toFixed(2) + " " + prefix + unit;
 }
 
-// База данных (все тексты, единицы и варианты перевода строго внутри языков)
 const DB = [
   {
     id: "mech",
     cards: [
       {
-        ru: {
-          t: "Скорость", f: "v = S / t",
-          inputs: [
-            { k: "S", n: "Путь S", opts: [{v:1, l:"м"}, {v:0.001, l:"мм"}, {v:1000, l:"км"}] },
-            { k: "t", n: "Время t", opts: [{v:1, l:"с"}, {v:0.001, l:"мс"}, {v:3600, l:"ч"}] }
-          ],
-          calc: (v, l) => { let r = v.S / v.t; return formatResult(r, "м/с", l) + " (" + formatResult(r * 3.6, "км/ч", l) + ")"; }
-        },
-        kk: {
-          t: "Жылдамдық", f: "v = S / t",
-          inputs: [
-            { k: "S", n: "Жол S", opts: [{v:1, l:"м"}, {v:0.001, l:"мм"}, {v:1000, l:"км"}] },
-            { k: "t", n: "Уақыт t", opts: [{v:1, l:"с"}, {v:0.001, l:"мс"}, {v:3600, l:"сағ"}] }
-          ],
-          calc: (v, l) => { let r = v.S / v.t; return formatResult(r, "м/с", l) + " (" + formatResult(r * 3.6, "км/сағ", l) + ")"; }
-        },
-        en: {
-          t: "Speed", f: "v = S / t",
-          inputs: [
-            { k: "S", n: "Distance S", opts: [{v:1, l:"m"}, {v:0.001, l:"mm"}, {v:1000, l:"km"}] },
-            { k: "t", n: "Time t", opts: [{v:1, l:"s"}, {v:0.001, l:"ms"}, {v:3600, l:"h"}] }
-          ],
-          calc: (v, l) => { let r = v.S / v.t; return formatResult(r, "m/s", l) + " (" + formatResult(r * 3.6, "km/h", l) + ")"; }
-        }
+        t: { ru: "Скорость", kk: "Жылдамдық", en: "Speed" },
+        f: "v = S / t",
+        inputs: [
+          { k: "S", n: { ru: "Путь S", kk: "Жол S", en: "Distance S" }, opts: [{v:1, u:"m"}, {v:0.001, u:"mm"}, {v:1000, u:"km"}] },
+          { k: "t", n: { ru: "Время t", kk: "Уақыт t", en: "Time t" }, opts: [{v:1, u:"s"}, {v:0.001, u:"ms"}, {v:3600, u:"h"}] }
+        ],
+        calc: (v, l) => { let r = v.S / v.t; return formatResult(r, "ms_unit", l) + " (" + formatResult(r * 3.6, "kmh", l) + ")"; }
       },
       {
-        ru: {
-          t: "Ускорение", f: "a = (v − v₀) / t",
-          inputs: [
-            { k: "v0", n: "Нач. скорость v₀", opts: [{v:1, l:"м/с"}, {v:0.277, l:"км/ч"}] },
-            { k: "v", n: "Кон. скорость v", opts: [{v:1, l:"м/с"}, {v:0.277, l:"км/ч"}] },
-            { k: "t", n: "Время t", opts: [{v:1, l:"с"}, {v:3600, l:"ч"}] }
-          ],
-          calc: (v, l) => formatResult((v.v - v.v0) / v.t, "м/с²", l)
-        },
-        kk: {
-          t: "Үдеу", f: "a = (v − v₀) / t",
-          inputs: [
-            { k: "v0", n: "Баст. жылд. v₀", opts: [{v:1, l:"м/с"}, {v:0.277, l:"км/сағ"}] },
-            { k: "v", n: "Соңғы жылд. v", opts: [{v:1, l:"м/с"}, {v:0.277, l:"км/сағ"}] },
-            { k: "t", n: "Уақыт t", opts: [{v:1, l:"с"}, {v:3600, l:"сағ"}] }
-          ],
-          calc: (v, l) => formatResult((v.v - v.v0) / v.t, "м/с²", l)
-        },
-        en: {
-          t: "Acceleration", f: "a = (v − v₀) / t",
-          inputs: [
-            { k: "v0", n: "Init. velocity v₀", opts: [{v:1, l:"m/s"}, {v:0.277, l:"km/h"}] },
-            { k: "v", n: "Final velocity v", opts: [{v:1, l:"m/s"}, {v:0.277, l:"km/h"}] },
-            { k: "t", n: "Time t", opts: [{v:1, l:"s"}, {v:3600, l:"h"}] }
-          ],
-          calc: (v, l) => formatResult((v.v - v.v0) / v.t, "m/s²", l)
-        }
+        t: { ru: "Ускорение", kk: "Үдеу", en: "Acceleration" },
+        f: "a = (v − v₀) / t",
+        inputs: [
+          { k: "v0", n: { ru: "Нач. скорость v₀", kk: "Баст. жылд. v₀", en: "Init. v₀" }, opts: [{v:1, u:"ms_unit"}, {v:0.277, u:"kmh"}] },
+          { k: "v", n: { ru: "Кон. скорость v", kk: "Соңғы жылд. v", en: "Final v" }, opts: [{v:1, u:"ms_unit"}, {v:0.277, u:"kmh"}] },
+          { k: "t", n: { ru: "Время t", kk: "Уақыт t", en: "Time t" }, opts: [{v:1, u:"s"}, {v:3600, u:"h"}] }
+        ],
+        calc: (v, l) => formatResult((v.v - v.v0) / v.t, "ms2_unit", l)
       },
       {
-        ru: {
-          t: "Плотность", f: "ρ = m / V",
-          inputs: [
-            { k: "m", n: "Масса m", opts: [{v:1, l:"кг"}, {v:1000, l:"т"}, {v:0.001, l:"г"}] },
-            { k: "V", n: "Объём V", opts: [{v:1, l:"м³"}, {v:0.001, l:"л"}, {v:1e-6, l:"см³"}] }
-          ],
-          calc: (v, l) => formatResult(v.m / v.V, "кг/м³", l)
-        },
-        kk: {
-          t: "Тығыздық", f: "ρ = m / V",
-          inputs: [
-            { k: "m", n: "Масса m", opts: [{v:1, l:"кг"}, {v:1000, l:"т"}, {v:0.001, l:"г"}] },
-            { k: "V", n: "Көлем V", opts: [{v:1, l:"м³"}, {v:0.001, l:"л"}, {v:1e-6, l:"см³"}] }
-          ],
-          calc: (v, l) => formatResult(v.m / v.V, "кг/м³", l)
-        },
-        en: {
-          t: "Density", f: "ρ = m / V",
-          inputs: [
-            { k: "m", n: "Mass m", opts: [{v:1, l:"kg"}, {v:1000, l:"t"}, {v:0.001, l:"g"}] },
-            { k: "V", n: "Volume V", opts: [{v:1, l:"m³"}, {v:0.001, l:"L"}, {v:1e-6, l:"cm³"}] }
-          ],
-          calc: (v, l) => formatResult(v.m / v.V, "kg/m³", l)
-        }
+        t: { ru: "Плотность", kk: "Тығыздық", en: "Density" },
+        f: "ρ = m / V",
+        inputs: [
+          { k: "m", n: { ru: "Масса m", kk: "Масса m", en: "Mass m" }, opts: [{v:1, u:"kg"}, {v:1000, u:"t"}, {v:0.001, u:"g"}] },
+          { k: "V", n: { ru: "Объём V", kk: "Көлем V", en: "Volume V" }, opts: [{v:1, u:"m3"}, {v:0.001, u:"L"}, {v:1e-6, u:"cm3"}] }
+        ],
+        calc: (v, l) => formatResult(v.m / v.V, "kgm3", l)
       },
       {
-        ru: {
-          t: "Сила тяжести", f: "F = mg",
-          inputs: [
-            { k: "m", n: "Масса m", opts: [{v:1, l:"кг"}, {v:1000, l:"т"}, {v:0.001, l:"г"}] }
-          ],
-          calc: (v, l) => formatResult(v.m * 9.8, "Н", l)
-        },
-        kk: {
-          t: "Ауырлық күші", f: "F = mg",
-          inputs: [
-            { k: "m", n: "Масса m", opts: [{v:1, l:"кг"}, {v:1000, l:"т"}, {v:0.001, l:"г"}] }
-          ],
-          calc: (v, l) => formatResult(v.m * 9.8, "Н", l)
-        },
-        en: {
-          t: "Gravity", f: "F = mg",
-          inputs: [
-            { k: "m", n: "Mass m", opts: [{v:1, l:"kg"}, {v:1000, l:"t"}, {v:0.001, l:"g"}] }
-          ],
-          calc: (v, l) => formatResult(v.m * 9.8, "N", l)
-        }
+        t: { ru: "Сила тяжести", kk: "Ауырлық күші", en: "Gravity" },
+        f: "F = mg",
+        inputs: [
+          { k: "m", n: { ru: "Масса m", kk: "Масса m", en: "Mass m" }, opts: [{v:1, u:"kg"}, {v:1000, u:"t"}, {v:0.001, u:"g"}] }
+        ],
+        calc: (v, l) => formatResult(v.m * 9.8, "N", l)
       }
     ]
   },
@@ -471,56 +400,22 @@ const DB = [
     id: "press",
     cards: [
       {
-        ru: {
-          t: "Давление твёрдого тела", f: "p = F / S",
-          inputs: [
-            { k: "F", n: "Сила F", opts: [{v:1, l:"Н"}, {v:1000, l:"кН"}] },
-            { k: "S", n: "Площадь S", opts: [{v:1, l:"м²"}, {v:1e-4, l:"см²"}] }
-          ],
-          calc: (v, l) => formatResult(v.F / v.S, "Па", l)
-        },
-        kk: {
-          t: "Қатты дененің қысымы", f: "p = F / S",
-          inputs: [
-            { k: "F", n: "Күш F", opts: [{v:1, l:"Н"}, {v:1000, l:"кН"}] },
-            { k: "S", n: "Аудан S", opts: [{v:1, l:"м²"}, {v:1e-4, l:"см²"}] }
-          ],
-          calc: (v, l) => formatResult(v.F / v.S, "Па", l)
-        },
-        en: {
-          t: "Solid pressure", f: "p = F / S",
-          inputs: [
-            { k: "F", n: "Force F", opts: [{v:1, l:"N"}, {v:1000, l:"kN"}] },
-            { k: "S", n: "Area S", opts: [{v:1, l:"m²"}, {v:1e-4, l:"cm²"}] }
-          ],
-          calc: (v, l) => formatResult(v.F / v.S, "Pa", l)
-        }
+        t: { ru: "Давление твёрдого тела", kk: "Қатты дененің қысымы", en: "Solid pressure" },
+        f: "p = F / S",
+        inputs: [
+          { k: "F", n: { ru: "Сила F", kk: "Күш F", en: "Force F" }, opts: [{v:1, u:"N"}, {v:1000, u:"kN"}] },
+          { k: "S", n: { ru: "Площадь S", kk: "Аудан S", en: "Area S" }, opts: [{v:1, u:"m2"}, {v:1e-4, u:"cm2"}] }
+        ],
+        calc: (v, l) => formatResult(v.F / v.S, "Pa", l)
       },
       {
-        ru: {
-          t: "Сила Архимеда", f: "Fа = ρж · g · V",
-          inputs: [
-            { k: "rho", n: "Плотность жидк. ρ", opts: [{v:1, l:"кг/м³"}, {v:1000, l:"г/см³"}] },
-            { k: "V", n: "Объём тела V", opts: [{v:1, l:"м³"}, {v:0.001, l:"л"}, {v:1e-6, l:"см³"}] }
-          ],
-          calc: (v, l) => formatResult(v.rho * 9.8 * v.V, "Н", l)
-        },
-        kk: {
-          t: "Архимед күші", f: "Fа = ρж · g · V",
-          inputs: [
-            { k: "rho", n: "Сұйықтық тығыз. ρ", opts: [{v:1, l:"кг/м³"}, {v:1000, l:"г/см³"}] },
-            { k: "V", n: "Дене көлемі V", opts: [{v:1, l:"м³"}, {v:0.001, l:"л"}, {v:1e-6, l:"см³"}] }
-          ],
-          calc: (v, l) => formatResult(v.rho * 9.8 * v.V, "Н", l)
-        },
-        en: {
-          t: "Archimedes force", f: "Fа = ρж · g · V",
-          inputs: [
-            { k: "rho", n: "Liquid density ρ", opts: [{v:1, l:"kg/m³"}, {v:1000, l:"g/cm³"}] },
-            { k: "V", n: "Body volume V", opts: [{v:1, l:"m³"}, {v:0.001, l:"L"}, {v:1e-6, l:"cm³"}] }
-          ],
-          calc: (v, l) => formatResult(v.rho * 9.8 * v.V, "N", l)
-        }
+        t: { ru: "Сила Архимеда", kk: "Архимед күші", en: "Archimedes force" },
+        f: "Fа = ρж · g · V",
+        inputs: [
+          { k: "rho", n: { ru: "Плотность жидк. ρ", kk: "Сұйықтық тығыз. ρ", en: "Liquid density ρ" }, opts: [{v:1, u:"kgm3"}, {v:1000, u:"gcm3"}] },
+          { k: "V", n: { ru: "Объём тела V", kk: "Дене көлемі V", en: "Body volume V" }, opts: [{v:1, u:"m3"}, {v:0.001, u:"L"}, {v:1e-6, u:"cm3"}] }
+        ],
+        calc: (v, l) => formatResult(v.rho * 9.8 * v.V, "N", l)
       }
     ]
   },
@@ -528,56 +423,22 @@ const DB = [
     id: "work",
     cards: [
       {
-        ru: {
-          t: "Работа", f: "A = F · S",
-          inputs: [
-            { k: "F", n: "Сила F", opts: [{v:1, l:"Н"}, {v:1000, l:"кН"}] },
-            { k: "S", n: "Перемещение S", opts: [{v:1, l:"м"}, {v:1000, l:"км"}, {v:0.01, l:"см"}] }
-          ],
-          calc: (v, l) => formatResult(v.F * v.S, "Дж", l)
-        },
-        kk: {
-          t: "Жұмыс", f: "A = F · S",
-          inputs: [
-            { k: "F", n: "Күш F", opts: [{v:1, l:"Н"}, {v:1000, l:"кН"}] },
-            { k: "S", n: "Орын ауыстыру S", opts: [{v:1, l:"м"}, {v:1000, l:"км"}, {v:0.01, l:"см"}] }
-          ],
-          calc: (v, l) => formatResult(v.F * v.S, "Дж", l)
-        },
-        en: {
-          t: "Work", f: "A = F · S",
-          inputs: [
-            { k: "F", n: "Force F", opts: [{v:1, l:"N"}, {v:1000, l:"kN"}] },
-            { k: "S", n: "Displacement S", opts: [{v:1, l:"m"}, {v:1000, l:"km"}, {v:0.01, l:"cm"}] }
-          ],
-          calc: (v, l) => formatResult(v.F * v.S, "J", l)
-        }
+        t: { ru: "Работа", kk: "Жұмыс", en: "Work" },
+        f: "A = F · S",
+        inputs: [
+          { k: "F", n: { ru: "Сила F", kk: "Күш F", en: "Force F" }, opts: [{v:1, u:"N"}, {v:1000, u:"kN"}] },
+          { k: "S", n: { ru: "Перемещение S", kk: "Орын ауыстыру S", en: "Displacement S" }, opts: [{v:1, u:"m"}, {v:1000, u:"km"}, {v:0.01, u:"cm3"}] }
+        ],
+        calc: (v, l) => formatResult(v.F * v.S, "J", l)
       },
       {
-        ru: {
-          t: "Кинетическая энергия", f: "Ek = mv² / 2",
-          inputs: [
-            { k: "m", n: "Масса m", opts: [{v:1, l:"кг"}, {v:1000, l:"т"}, {v:0.001, l:"г"}] },
-            { k: "v", n: "Скорость v", opts: [{v:1, l:"м/с"}, {v:0.277, l:"км/ч"}] }
-          ],
-          calc: (v, l) => formatResult(v.m * v.v * v.v / 2, "Дж", l)
-        },
-        kk: {
-          t: "Кинетикалық энергия", f: "Ek = mv² / 2",
-          inputs: [
-            { k: "m", n: "Масса m", opts: [{v:1, l:"кг"}, {v:1000, l:"т"}, {v:0.001, l:"г"}] },
-            { k: "v", n: "Жылдамдық v", opts: [{v:1, l:"м/с"}, {v:0.277, l:"км/сағ"}] }
-          ],
-          calc: (v, l) => formatResult(v.m * v.v * v.v / 2, "Дж", l)
-        },
-        en: {
-          t: "Kinetic energy", f: "Ek = mv² / 2",
-          inputs: [
-            { k: "m", n: "Mass m", opts: [{v:1, l:"kg"}, {v:1000, l:"t"}, {v:0.001, l:"g"}] },
-            { k: "v", n: "Speed v", opts: [{v:1, l:"m/s"}, {v:0.277, l:"km/h"}] }
-          ],
-          calc: (v, l) => formatResult(v.m * v.v * v.v / 2, "J", l)
-        }
+        t: { ru: "Кинетическая энергия", kk: "Кинетикалық энергия", en: "Kinetic energy" },
+        f: "Ek = mv² / 2",
+        inputs: [
+          { k: "m", n: { ru: "Масса m", kk: "Масса m", en: "Mass m" }, opts: [{v:1, u:"kg"}, {v:1000, u:"t"}, {v:0.001, u:"g"}] },
+          { k: "v", n: { ru: "Скорость v", kk: "Жылдамдық v", en: "Speed v" }, opts: [{v:1, u:"ms_unit"}, {v:0.277, u:"kmh"}] }
+        ],
+        calc: (v, l) => formatResult(v.m * v.v * v.v / 2, "J", l)
       }
     ]
   },
@@ -585,33 +446,14 @@ const DB = [
     id: "heat",
     cards: [
       {
-        ru: {
-          t: "Нагревание", f: "Q = cmΔt",
-          inputs: [
-            { k: "c", n: "Теплоёмкость c", opts: [{v:1, l:"Дж/кг·°C"}, {v:1000, l:"кДж/кг·°C"}] },
-            { k: "m", n: "Масса m", opts: [{v:1, l:"кг"}, {v:1000, l:"т"}, {v:0.001, l:"г"}] },
-            { k: "dt", n: "Δ темп.", opts: [{v:1, l:"°C"}] }
-          ],
-          calc: (v, l) => formatResult(v.c * v.m * v.dt, "Дж", l)
-        },
-        kk: {
-          t: "Қыздыру", f: "Q = cmΔt",
-          inputs: [
-            { k: "c", n: "Жылусыйымдылық c", opts: [{v:1, l:"Дж/кг·°C"}, {v:1000, l:"кДж/кг·°C"}] },
-            { k: "m", n: "Масса m", opts: [{v:1, l:"кг"}, {v:1000, l:"т"}, {v:0.001, l:"г"}] },
-            { k: "dt", n: "Δ темп.", opts: [{v:1, l:"°C"}] }
-          ],
-          calc: (v, l) => formatResult(v.c * v.m * v.dt, "Дж", l)
-        },
-        en: {
-          t: "Heating", f: "Q = cmΔt",
-          inputs: [
-            { k: "c", n: "Heat cap. c", opts: [{v:1, l:"J/kg·°C"}, {v:1000, l:"kJ/kg·°C"}] },
-            { k: "m", n: "Mass m", opts: [{v:1, l:"kg"}, {v:1000, l:"t"}, {v:0.001, l:"g"}] },
-            { k: "dt", n: "Δ temp.", opts: [{v:1, l:"°C"}] }
-          ],
-          calc: (v, l) => formatResult(v.c * v.m * v.dt, "J", l)
-        }
+        t: { ru: "Нагревание", kk: "Қыздыру", en: "Heating" },
+        f: "Q = cmΔt",
+        inputs: [
+          { k: "c", n: { ru: "Теплоёмкость c", kk: "Жылусыйымдылық c", en: "Heat cap. c" }, opts: [{v:1, u:"Jkg"}, {v:1000, u:"kJkg"}] },
+          { k: "m", n: { ru: "Масса m", kk: "Масса m", en: "Mass m" }, opts: [{v:1, u:"kg"}, {v:1000, u:"t"}, {v:0.001, u:"g"}] },
+          { k: "dt", n: { ru: "Δ темп.", kk: "Δ темп.", en: "Δ temp." }, opts: [{v:1, u:"C"}] }
+        ],
+        calc: (v, l) => formatResult(v.c * v.m * v.dt, "J", l)
       }
     ]
   },
@@ -619,33 +461,150 @@ const DB = [
     id: "elec",
     cards: [
       {
-        ru: {
-          t: "Закон Ома", f: "I = U / R",
-          inputs: [
-            { k: "U", n: "Напряжение U", opts: [{v:1, l:"В"}, {v:1000, l:"кВ"}, {v:0.001, l:"мВ"}] },
-            { k: "R", n: "Сопротивление R", opts: [{v:1, l:"Ом"}, {v:1000, l:"кОм"}] }
-          ],
-          calc: (v, l) => formatResult(v.U / v.R, "А", l)
-        },
-        kk: {
-          t: "Ом заңы", f: "I = U / R",
-          inputs: [
-            { k: "U", n: "Кернеу U", opts: [{v:1, l:"В"}, {v:1000, l:"кВ"}, {v:0.001, l:"мВ"}] },
-            { k: "R", n: "Кедергі R", opts: [{v:1, l:"Ом"}, {v:1000, l:"кОм"}] }
-          ],
-          calc: (v, l) => formatResult(v.U / v.R, "А", l)
-        },
-        en: {
-          t: "Ohm's law", f: "I = U / R",
-          inputs: [
-            { k: "U", n: "Voltage U", opts: [{v:1, l:"V"}, {v:1000, l:"kV"}, {v:0.001, l:"mV"}] },
-            { k: "R", n: "Resistance R", opts: [{v:1, l:"Ω"}, {v:1000, l:"kΩ"}] }
-          ],
-          calc: (v, l) => formatResult(v.U / v.R, "A", l)
-        }
+        t: { ru: "Закон Ома", kk: "Ом заңы", en: "Ohm's law" },
+        f: "I = U / R",
+        inputs: [
+          { k: "U", n: { ru: "Напряжение U", kk: "Кернеу U", en: "Voltage U" }, opts: [{v:1, u:"V"}, {v:1000, u:"kV"}, {v:0.001, u:"mV"}] },
+          { k: "R", n: { ru: "Сопротивление R", kk: "Кедергі R", en: "Resistance R" }, opts: [{v:1, u:"Ohm"}, {v:1000, u:"kOhm"}] }
+        ],
+        calc: (v, l) => formatResult(v.U / v.R, "A", l)
       },
       {
-        ru: {
-          t: "Мощность тока", f: "P = UI",
-          inputs: [
-            { k: "U", n: "Напряжение U",
+        t: { ru: "Мощность тока", kk: "Ток қуаты", en: "Electric power" },
+        f: "P = UI",
+        inputs: [
+          { k: "U", n: { ru: "Напряжение U", kk: "Кернеу U", en: "Voltage U" }, opts: [{v:1, u:"V"}, {v:1000, u:"kV"}] },
+          { k: "I", n: { ru: "Сила тока I", kk: "Ток күші I", en: "Current I" }, opts: [{v:1, u:"A"}, {v:0.001, u:"mA"}] }
+        ],
+        calc: (v, l) => formatResult(v.U * v.I, "W", l)
+      }
+    ]
+  },
+  {
+    id: "opt",
+    cards: [
+      {
+        t: { ru: "Оптическая сила линзы", kk: "Линзаның оптикалық күші", en: "Lens power" },
+        f: "D = 1 / F",
+        inputs: [
+          { k: "F", n: { ru: "Фокусное расстояние F", kk: "Фокустық қашықтық F", en: "Focal length F" }, opts: [{v:1, u:"m"}, {v:0.01, u:"cm3"}] }
+        ],
+        calc: (v, l) => formatResult(1 / v.F, "dp", l)
+      }
+    ]
+  }
+];
+
+let currentLang = 'ru';
+let currentTab = 'mech';
+
+function render() {
+  const tr = I18N[currentLang];
+  document.getElementById('app-title').textContent = tr.title;
+  document.title = "PhysicsPro - " + tr.title;
+
+  const tabsEl = document.getElementById('tabs');
+  tabsEl.innerHTML = '';
+  DB.forEach(sec => {
+    const btn = document.createElement('button');
+    btn.textContent = tr.tabs[sec.id];
+    if (sec.id === currentTab) btn.className = 'active';
+    btn.onclick = () => { currentTab = sec.id; render(); };
+    tabsEl.appendChild(btn);
+  });
+
+  const gridEl = document.getElementById('grid');
+  gridEl.innerHTML = '';
+  const activeSection = DB.find(s => s.id === currentTab);
+  if (!activeSection) return;
+
+  activeSection.cards.forEach(card => {
+    const div = document.createElement('div');
+    div.className = 'card';
+
+    let html = `<h3>${card.t[currentLang]}</h3>`;
+    html += `<div class="formula">${card.f}</div>`;
+
+    card.inputs.forEach((inp, idx) => {
+      let optionsHtml = '';
+      inp.opts.forEach(opt => {
+        let unitLabel = tr.units[opt.u] || opt.u;
+        optionsHtml += `<option value="${opt.v}">${unitLabel}</option>`;
+      });
+
+      html += `
+        <div class="input-group">
+          <label title="${inp.n[currentLang]}">${inp.n[currentLang]}</label>
+          <input type="number" step="any" data-key="${inp.k}" id="inp-${inp.k}-${idx}">
+          <select data-key="${inp.k}-unit" id="unit-${inp.k}-${idx}">
+             ${optionsHtml}
+          </select>
+        </div>
+      `;
+    });
+
+    html += `<button class="calc-btn">${tr.calc}</button>`;
+    html += `<div class="result">—</div>`;
+
+    div.innerHTML = html;
+
+    const btn = div.querySelector('.calc-btn');
+    const resultEl = div.querySelector('.result');
+    const inputs = div.querySelectorAll('input');
+
+    btn.onclick = () => {
+      const vals = {};
+      let empty = false;
+
+      inputs.forEach(i => {
+        const val = parseFloat(i.value);
+        const unitEl = div.querySelector(`select[data-key="${i.dataset.key}-unit"]`);
+        const multiplier = parseFloat(unitEl.value);
+
+        if (isNaN(val) || isNaN(multiplier)) { empty = true; } 
+        else { vals[i.dataset.key] = val * multiplier; }
+      });
+
+      if (empty) {
+        resultEl.textContent = tr.fill;
+        resultEl.className = 'result error';
+        return;
+      }
+
+      try {
+        const res = card.calc(vals, currentLang);
+        if (res.includes('Infinity') || res.includes('NaN')) {
+          resultEl.textContent = tr.zero;
+          resultEl.className = 'result error';
+        } else {
+          resultEl.textContent = res;
+          resultEl.className = 'result';
+        }
+      } catch (e) {
+        resultEl.textContent = tr.err;
+        resultEl.className = 'result error';
+      }
+    };
+
+    inputs.forEach(i => {
+      i.addEventListener('keypress', (e) => { if (e.key === 'Enter') btn.click(); });
+    });
+
+    gridEl.appendChild(div);
+  });
+}
+
+document.querySelectorAll('#lang-switcher button').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('#lang-switcher button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentLang = btn.dataset.lang;
+    render();
+  };
+});
+
+render();
+</script>
+
+</body>
+</html>
